@@ -40,6 +40,9 @@
 #include <user/config.h>
 #include <utils/host_thread.h>
 #include <xxHashMap.h>
+#ifdef MARATHON_RECOMP_D3D12
+#include <plume_d3d12.h>
+#endif
 
 #if defined(ASYNC_PSO_DEBUG) || defined(PSO_CACHING)
 #include <user/paths.h>
@@ -1288,6 +1291,13 @@ bool Video::CreateHostDevice(const char* sdlVideoDriver, bool graphicsApiRetry)
 #endif
 
     g_capabilities = g_device->getCapabilities();
+
+#ifdef MARATHON_RECOMP_D3D12
+    if (g_backend == Backend::D3D12 && static_cast<plume::D3D12Device*>(g_device.get())->gpuUploadHeapFallback)
+    {
+        g_capabilities.gpuUploadHeap = false;
+    }
+#endif
 
     LoadEmbeddedResources();
 
